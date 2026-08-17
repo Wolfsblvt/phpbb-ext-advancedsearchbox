@@ -3,7 +3,7 @@
  *
  * functions.js
  * http://www.pinkes-forum.de/
- * Author: Clemens Husung (Wolfsblvt)
+ * Author: Wolfsblvt
  * 
  */
 

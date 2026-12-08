@@ -1,0 +1,4 @@
+wolfsblvt_advancedsearchbox_suggest:
+    path: /advancedsearchbox/suggest
+    defaults: { _controller: wolfsblvt.advancedsearchbox.controller.suggest:handle }
+    methods: [GET]

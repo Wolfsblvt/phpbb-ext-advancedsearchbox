@@ -1,0 +1,9 @@
+# Local, generated and editor files
+/artifacts/
+/vendor/
+/build/
+*.zip
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

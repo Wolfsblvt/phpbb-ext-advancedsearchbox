@@ -1,0 +1,41 @@
+# Local test board for this extension: phpBB 3.3 on PHP 8.3 and MariaDB, bound to localhost.
+#   docker compose -f tools/board/compose.yml up -d --build
+# A second, independent board: BOARD_PORT=8341 docker compose -p asb-b -f tools/board/compose.yml up -d
+name: asb
+
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: phpbb
+      MARIADB_USER: phpbb
+      MARIADB_PASSWORD: phpbb-local
+      MARIADB_ROOT_PASSWORD: root-local
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  board:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: phpbb
+      DB_USER: phpbb
+      DB_PASSWORD: phpbb-local
+      BOARD_PORT: ${BOARD_PORT:-8334}
+      BOARD_ADMIN_PASSWORD: ${BOARD_ADMIN_PASSWORD:-asb-local-only}
+    ports:
+      - "127.0.0.1:${BOARD_PORT:-8334}:80"
+    volumes:
+      - html:/var/www/html
+      - ../..:/var/www/html/ext/wolfsblvt/advancedsearchbox
+
+volumes:
+  db:
+  html:

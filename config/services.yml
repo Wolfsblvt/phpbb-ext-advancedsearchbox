@@ -1,10 +1,29 @@
 services:
+    wolfsblvt.advancedsearchbox.suggester:
+        class: wolfsblvt\advancedsearchbox\search\suggester
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@content.visibility'
+            - '@dbal.conn'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    wolfsblvt.advancedsearchbox.controller.suggest:
+        class: wolfsblvt\advancedsearchbox\controller\suggest
+        arguments:
+            - '@wolfsblvt.advancedsearchbox.suggester'
+            - '@request'
+
     wolfsblvt.advancedsearchbox.listener:
         class: wolfsblvt\advancedsearchbox\event\listener
         arguments:
-            - @path_helper
-            - @template
-            - @user
-            - %core.php_ext%
+            - '@wolfsblvt.advancedsearchbox.suggester'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '%core.root_path%'
+            - '%core.php_ext%'
         tags:
             - { name: event.listener }

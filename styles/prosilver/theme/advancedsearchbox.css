@@ -1,44 +1,663 @@
-﻿/**
- * wolfsblvt/advancedsearchbox
+/* Advanced Search Box
  *
- * advancedsearchbox.css
- * http://www.pinkes-forum.de/
- * Author: Wolfsblvt
- * 
- */
+ * Everything hangs off .asb-host, the class the script adds to prosilver's own header search box. A style that
+ * inherits from prosilver re-themes the component through the custom properties below; nothing here names a
+ * brand colour outside them.
+---------------------------------------- */
 
-#search_dropdown {
-    position: absolute;
-    display: none;
-    z-index: 300;
-    margin-right: 5px;
-    margin-top: 1px;
-}
-#search_dropdown_menu, #search_dropdown_menu ul {
-    display: none;
-    width: 160px;
-}
+.asb-host {
+	--asb-bg: #FFFFFF;
+	--asb-text: #2B3A4A;
+	--asb-muted: #66788A;
+	--asb-accent: #105289;
+	--asb-accent-contrast: #FFFFFF;
+	--asb-soft: #ECF3F7;
+	--asb-softer: #F6F9FB;
+	--asb-border: #C9D4DD;
+	--asb-shadow: 0 10px 28px rgba(16, 45, 74, 0.28), 0 2px 6px rgba(16, 45, 74, 0.18);
+	--asb-radius: 6px;
+	--asb-speed: 160ms;
+	--asb-width-closed: 220px;
+	--asb-width-open: 460px;
 
-#search_dropdown_menu .ui-widget-header, #search_dropdown_menu .ui-widget-notclickable {
-    padding: 3px 1em 3px .4em;
-}
-#search_dropdown_menu .ui-widget-notclickable {
-    font-style: italic;
-}
-#search_dropdown_menu span {
-    font-weight: bold;
-    font-size: 80%;
-}
-#search_dropdown_link {
-    cursor: pointer;
-    font-size: 10px;
+	position: relative;
+	z-index: 20;
+	width: var(--asb-width-closed);
+	transition: width var(--asb-speed) ease-out, margin-left var(--asb-speed) ease-out;
 }
 
-#search_button {
-    font-size: 10px;
-    padding: 3px 5px;
+/* The box grows to the left over the header; its margin box keeps the closed width, so nothing around it moves. */
+.asb-host.asb-open {
+	width: var(--asb-width-open);
+	margin-left: calc(var(--asb-width-closed) - var(--asb-width-open));
 }
-#search_dropdown_link span {
-    /* Fix the height of dropdown_link*/
-    padding: 1px 3px;
+
+.asb-host fieldset {
+	display: flex;
+	align-items: stretch;
+	min-width: 0;
+	background: var(--asb-bg);
+	border-radius: 4px;
+}
+
+/* The field takes whatever the chips and buttons leave; its own preferred width must not push them out. */
+.asb-host .inputbox.search {
+	flex: 1 1 0;
+	float: none;
+	width: 0;
+	min-width: 60px;
+}
+
+.asb-host .button-search,
+.asb-host .button-search-end {
+	flex: 0 0 auto;
+	float: none;
+}
+
+/* Filter chips inside the box
+---------------------------------------- */
+
+.asb-chips {
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	gap: 3px;
+	min-width: 0;
+	padding-left: 3px;
+}
+
+.asb-chips:empty {
+	display: none;
+}
+
+.asb-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-width: 150px;
+	height: 18px;
+	margin: 0;
+	padding: 0 4px 0 6px;
+	border: 0;
+	border-radius: 9px;
+	background: var(--asb-soft);
+	color: var(--asb-accent);
+	font: inherit;
+	font-size: 11px;
+	line-height: 18px;
+	cursor: pointer;
+}
+
+.asb-host:not(.asb-open) .asb-chip {
+	max-width: 84px;
+}
+
+.asb-chip-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.asb-chip .icon {
+	font-size: 10px;
+	opacity: 0.6;
+}
+
+.asb-chip:hover,
+.asb-chip:focus-visible {
+	background: var(--asb-accent);
+	color: var(--asb-accent-contrast);
+}
+
+.asb-chip:hover .icon,
+.asb-chip:focus-visible .icon {
+	opacity: 1;
+}
+
+.asb-close {
+	display: none;
+}
+
+/* Panel
+---------------------------------------- */
+
+.asb-panel {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	left: 0;
+	overflow: hidden;
+	border-radius: var(--asb-radius);
+	background: var(--asb-bg);
+	box-shadow: var(--asb-shadow);
+	color: var(--asb-text);
+	font-size: 12px;
+	line-height: 1.4;
+	text-align: left;
+	opacity: 0;
+	transform: translateY(-4px);
+	visibility: hidden;
+	transition: opacity var(--asb-speed) ease-out, transform var(--asb-speed) ease-out, visibility 0s linear var(--asb-speed);
+}
+
+.asb-open .asb-panel {
+	opacity: 1;
+	transform: none;
+	visibility: visible;
+	transition-delay: 0s;
+}
+
+/* One steady line while suggestions load; rows never animate on their own. */
+.asb-progress {
+	height: 2px;
+	overflow: hidden;
+	background: transparent;
+}
+
+.asb-loading .asb-progress::before {
+	display: block;
+	width: 40%;
+	height: 100%;
+	background: var(--asb-accent);
+	content: "";
+	animation: asb-progress 900ms ease-in-out infinite;
+}
+
+@keyframes asb-progress {
+	from { transform: translateX(-100%); }
+	to { transform: translateX(250%); }
+}
+
+/* Scope and field choices
+---------------------------------------- */
+
+.asb-filters {
+	padding: 8px 10px 4px;
+	border-bottom: 1px solid var(--asb-soft);
+	background: var(--asb-softer);
+}
+
+.asb-row {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-width: 0;
+	margin-bottom: 5px;
+}
+
+.asb-row-label {
+	flex: 0 0 76px;
+	color: var(--asb-muted);
+	font-size: 11px;
+}
+
+.asb-pills {
+	display: flex;
+	flex: 1 1 auto;
+	gap: 5px;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.asb-pill {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 5px;
+	max-width: 190px;
+	margin: 0;
+	padding: 3px 9px;
+	border: 1px solid var(--asb-border);
+	border-radius: 12px;
+	background: var(--asb-bg);
+	color: var(--asb-text);
+	font: inherit;
+	font-size: 11px;
+	line-height: 16px;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color var(--asb-speed), border-color var(--asb-speed), color var(--asb-speed);
+}
+
+.asb-pill-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.asb-pill:hover {
+	border-color: var(--asb-accent);
+	color: var(--asb-accent);
+}
+
+.asb-pill[aria-checked="true"] {
+	border-color: var(--asb-accent);
+	background: var(--asb-accent);
+	color: var(--asb-accent-contrast);
+}
+
+.asb-row[aria-disabled="true"] {
+	opacity: 0.45;
+}
+
+.asb-row[aria-disabled="true"] .asb-pill {
+	pointer-events: none;
+}
+
+.asb-pill:focus-visible,
+.asb-option-main:focus-visible,
+.asb-option-alt:focus-visible,
+.asb-advanced:focus-visible {
+	outline: 2px solid var(--asb-accent);
+	outline-offset: 1px;
+}
+
+/* Suggestions
+---------------------------------------- */
+
+.asb-list {
+	max-height: min(60vh, 420px);
+	padding: 4px 0;
+	overflow-y: auto;
+	transition: opacity var(--asb-speed);
+}
+
+/* Suggestions for an older query stay in place, visibly parked and not selectable, until the new ones arrive. */
+.asb-loading .asb-group {
+	opacity: 0.4;
+	pointer-events: none;
+}
+
+.asb-group-label {
+	padding: 7px 12px 2px;
+	color: var(--asb-muted);
+	font-size: 10px;
+	font-weight: bold;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.asb-option {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 8px 0 0;
+	border-left: 3px solid transparent;
+}
+
+.asb-option-main {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 9px;
+	min-width: 0;
+	margin: 0;
+	padding: 5px 4px 5px 9px;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.asb-option-main:hover {
+	color: inherit;
+	text-decoration: none;
+}
+
+.asb-option-icon {
+	display: inline-flex;
+	flex: 0 0 22px;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	overflow: hidden;
+	border-radius: 50%;
+	color: var(--asb-muted);
+	font-size: 13px;
+}
+
+.asb-option-icon img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.asb-option-icon.asb-initial {
+	background: var(--asb-soft);
+	color: var(--asb-accent);
+	font-size: 11px;
+	font-weight: bold;
+	text-transform: uppercase;
+}
+
+.asb-option-text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.asb-option-title {
+	overflow: hidden;
+	color: var(--asb-text);
+	font-size: 13px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.asb-option-title mark {
+	background: none;
+	color: var(--asb-accent);
+	font-weight: bold;
+}
+
+.asb-option-meta {
+	overflow: hidden;
+	color: var(--asb-muted);
+	font-size: 11px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.asb-option-alt,
+.asb-option-do {
+	flex: 0 0 auto;
+	margin: 0;
+	padding: 2px 8px;
+	border: 1px solid transparent;
+	border-radius: 10px;
+	background: none;
+	color: var(--asb-muted);
+	font: inherit;
+	font-size: 11px;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+.asb-option-alt {
+	border-color: var(--asb-border);
+	background: var(--asb-bg);
+	color: var(--asb-accent);
+	cursor: pointer;
+}
+
+/* The row's main action is named only once the row is under the pointer or the arrow keys. */
+.asb-option-do {
+	display: none;
+}
+
+.asb-option:hover,
+.asb-option.asb-active {
+	border-left-color: var(--asb-accent);
+	background: var(--asb-soft);
+}
+
+.asb-option.asb-active .asb-option-do,
+.asb-option:hover .asb-option-do {
+	display: inline-block;
+}
+
+.asb-option.asb-active[data-action="0"] .asb-option-do {
+	color: var(--asb-accent);
+	font-weight: bold;
+}
+
+.asb-option-alt:hover,
+.asb-option.asb-active[data-action="1"] .asb-option-alt {
+	border-color: var(--asb-accent);
+	background: var(--asb-accent);
+	color: var(--asb-accent-contrast);
+}
+
+.asb-key {
+	display: inline-block;
+	min-width: 16px;
+	padding: 0 4px;
+	border: 1px solid var(--asb-border);
+	border-bottom-width: 2px;
+	border-radius: 3px;
+	background: var(--asb-bg);
+	color: var(--asb-muted);
+	font-family: inherit;
+	font-size: 10px;
+	line-height: 14px;
+	text-align: center;
+}
+
+.asb-search-row .asb-option-icon {
+	color: var(--asb-accent);
+}
+
+.asb-search-row .asb-option-title {
+	font-weight: bold;
+}
+
+.asb-hint {
+	margin: 0;
+	padding: 9px 12px 10px;
+	color: var(--asb-muted);
+}
+
+.asb-hint:empty {
+	display: none;
+}
+
+/* Footer
+---------------------------------------- */
+
+.asb-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 6px 12px;
+	border-top: 1px solid var(--asb-soft);
+	background: var(--asb-softer);
+	color: var(--asb-muted);
+	font-size: 11px;
+}
+
+.asb-footer a.asb-advanced {
+	color: var(--asb-accent);
+}
+
+.asb-keys {
+	display: flex;
+	gap: 10px;
+	white-space: nowrap;
+}
+
+@media (hover: none) {
+	.asb-keys,
+	.asb-option .asb-key {
+		display: none;
+	}
+
+	.asb-option .asb-option-do {
+		display: none !important;
+	}
+}
+
+/* Phone: the box becomes a sheet over the page, opened from prosilver's search icon in the navigation bar.
+---------------------------------------- */
+
+@media (max-width: 700px) {
+	.asb-host,
+	.asb-host.asb-open {
+		width: auto;
+		margin-left: 0;
+		transition: none;
+	}
+
+	.asb-sheet-open {
+		overflow: hidden;
+	}
+
+	.asb-sheet-open .asb-host {
+		position: fixed;
+		top: 0;
+		right: 0;
+		left: 0;
+		z-index: 1000;
+		display: block;
+		float: none;
+		margin: 0;
+		padding: 8px;
+		border-radius: 0;
+		background: var(--asb-accent);
+		box-shadow: none;
+	}
+
+	.asb-sheet-open .asb-host fieldset {
+		height: 40px;
+		background: none;
+	}
+
+	.asb-sheet-open .asb-chips {
+		padding-left: 6px;
+		border-radius: 6px 0 0 6px;
+		background: var(--asb-bg);
+	}
+
+	.asb-sheet-open .asb-host .inputbox.search {
+		height: 40px;
+		padding: 3px 10px;
+		border-radius: 6px;
+		/* 16px keeps iOS from zooming into the field. */
+		font-size: 16px;
+	}
+
+	.asb-sheet-open .asb-chips:not(:empty) + .inputbox.search {
+		border-radius: 0 6px 6px 0;
+	}
+
+	/* The sheet has its own way out; the browser's clear cross beside it would be a second, different cross. */
+	.asb-sheet-open .asb-host .inputbox.search::-webkit-search-cancel-button {
+		display: none;
+	}
+
+	.asb-sheet-open .asb-host .button-search {
+		display: none;
+	}
+
+	.asb-sheet-open .asb-host .button-search-end {
+		display: none;
+	}
+
+	.asb-sheet-open .asb-close {
+		display: inline-flex;
+		flex: 0 0 44px;
+		align-items: center;
+		justify-content: center;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--asb-accent-contrast);
+		font-size: 18px;
+		cursor: pointer;
+	}
+
+	.asb-sheet-open .asb-chip {
+		height: 26px;
+		border-radius: 13px;
+		font-size: 13px;
+		line-height: 26px;
+	}
+
+	.asb-sheet-open .asb-panel {
+		position: fixed;
+		top: 56px;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		display: flex;
+		flex-direction: column;
+		border-radius: 0;
+		box-shadow: none;
+		font-size: 14px;
+		transform: none;
+	}
+
+	.asb-sheet-open .asb-list {
+		flex: 1 1 auto;
+		max-height: none;
+	}
+
+	.asb-sheet-open .asb-row {
+		margin-bottom: 8px;
+	}
+
+	.asb-sheet-open .asb-row-label {
+		flex-basis: 84px;
+		font-size: 12px;
+	}
+
+	.asb-sheet-open .asb-pill {
+		padding: 7px 13px;
+		border-radius: 17px;
+		font-size: 13px;
+	}
+
+	.asb-sheet-open .asb-option {
+		min-height: 48px;
+	}
+
+	.asb-sheet-open .asb-option-icon {
+		flex-basis: 28px;
+		width: 28px;
+		height: 28px;
+		font-size: 15px;
+	}
+
+	/* Titles may take two lines here: there is no room to guess a topic from its first words. */
+	.asb-sheet-open .asb-option-title {
+		display: -webkit-box;
+		font-size: 15px;
+		white-space: normal;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+	}
+
+	.asb-sheet-open .asb-option-meta,
+	.asb-sheet-open .asb-footer {
+		font-size: 12px;
+	}
+
+	.asb-sheet-open .asb-option-alt {
+		padding: 7px 12px;
+		border-radius: 16px;
+		font-size: 13px;
+	}
+
+	.asb-sheet-open .asb-footer {
+		padding: 12px;
+	}
+}
+
+/* Reduced motion: every state is reached at once; nothing is lost but the movement.
+---------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+	.asb-host,
+	.asb-panel,
+	.asb-pill,
+	.asb-list {
+		transition: none;
+	}
+
+	.asb-panel {
+		transform: none;
+	}
+
+	.asb-loading .asb-progress::before {
+		width: 100%;
+		opacity: 0.5;
+		animation: none;
+	}
 }

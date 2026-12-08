@@ -1,0 +1,4 @@
+{% if ASB_CONFIG and S_DISPLAY_SEARCH and not S_IN_SEARCH %}
+<div id="asb-config" hidden data-config="{{ ASB_CONFIG }}"></div>
+{% INCLUDEJS '@wolfsblvt_advancedsearchbox/js/advancedsearchbox.js' %}
+{% endif %}

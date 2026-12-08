@@ -8,9 +8,9 @@ was set aside.
 ## No upgrade path from the phpBB 3.1 version
 
 2026-12-09, owner. The rebuild carries nothing over from 1.0.x: no migration reads the old extension's settings,
-and a board that still runs it must disable it and delete its data first. Reason: the old version needs phpBB 3.1
-and the retired `wolfsblvt/core`, so no board can run both, and upgrade code would be permanent weight for a
-handful of installations. The README says so.
+and a board that still runs it must disable it and delete its data first. The owner's reason was not recorded with
+the decision. What makes it cheap: the old version needs phpBB 3.1 and the retired `wolfsblvt/core`, so no board
+can run both, and the rebuild stores no settings. The README says so.
 
 ## The rebuild continues in the old repository, in the open
 

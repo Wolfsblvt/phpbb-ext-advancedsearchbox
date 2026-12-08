@@ -29,8 +29,29 @@ licence (AGPL-3.0 was the owner's general preference) is not possible here.
 
 2026-12-09. Suggestions match topic titles, forum names and member names with plain `LIKE` queries; the full-text
 search stays where it is, behind Enter. Reason: typing must never consume the board's search flood interval or
-load its search backend, and a title lookup answers in milliseconds even on a large board. Set aside: calling the
-native search backend per keystroke, and any external index.
+load its search backend. Set aside: calling the native search backend per keystroke, and any external index.
+
+Measured on 2026-12-09 on the local test board (MariaDB 10.11): a suggestion request takes about 0.1 s with a few
+dozen topics and 0.65 to 0.9 s with 200,000 topics and 50,000 members, because neither title nor name lookup can
+use an index. That is acceptable for a medium board and slow for a very large one; if a real board shows it, the
+lookup is the thing to revisit, not the decision to keep typing away from the search backend.
+
+## What the box remembers lives in the browser
+
+2026-12-09, owner: the box remembers the last *look in* choice, can pin a forum or topic scope, and shows recent
+searches. All three are kept in the browser's local storage, not in the database. Reason: they are conveniences
+of one device, they need no table, no migration and no settings page, and a guest gets them too. The pin stores
+the kind of scope (forum or topic), never an id, so it always means the page being viewed. Set aside: per-member
+storage on the board, which would follow a member across devices at the cost of a schema.
+
+## Suggestions step aside under load
+
+2026-12-09. The suggestion endpoint answers at most 40 requests per address in 10 seconds (counted in phpBB's
+cache) and not at all while the server load is above the board's own search load limit; the script then shows no
+suggestions and no error. Reason: suggestions must not consume the search flood interval, so they need their own
+brake against a script walking the board's titles and names. The numbers leave a fast typist several times the
+room they need. Set aside: a per-session count (a script simply drops its cookie) and an administration setting
+for the numbers (nobody has needed one).
 
 ## Visibility is taken from search.php, not re-invented
 

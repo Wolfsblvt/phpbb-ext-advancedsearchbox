@@ -45,15 +45,16 @@ other members. All use the local throwaway password from `compose.yml`.
 There is no unit test suite yet. `check-visibility.php` is the check that matters: it signs in as guest, member,
 the author of the unapproved topic, moderator and administrator, asks the suggestion endpoint for words that would
 reveal hidden content, and compares every suggested topic with phpBB's native title search for the same identity.
-It exits non-zero on any difference. Last run on 2026-12-09: 38 checks, 0 failed.
+It exits non-zero on any difference, and stops instead of passing when the endpoint answers with anything but
+suggestions (its rate limit, for example). Last run on 2026-12-09: 38 checks, 0 failed.
 
 Interaction (focus, keyboard, phone sheet, a slow or failing request) is checked by hand in a browser against the
 states in [design/README.md](design/README.md).
 
 ## Not yet covered
 
-- The `fulltext_mysql` backend and a board of real size (the seeded board uses phpBB's native full-text backend
-  and has a few dozen topics).
+- The `fulltext_mysql` backend and a real board's data. Size alone was measured once with 200,000 generated
+  topics and 50,000 generated members; the numbers are in [DECISIONS.md](DECISIONS.md).
 - Databases other than MariaDB.
 - Styles other than stock prosilver; right-to-left languages.
 - A screen reader pass.

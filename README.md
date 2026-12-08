@@ -20,7 +20,11 @@ topic) and what to search (posts, titles, first posts); press Enter and you are 
 - **Suggestions while typing.** Topic titles, forums and members, grouped, with enough context to tell them apart.
   A forum can become the search scope, a member can become an author filter.
 - **Enter always searches.** A suggestion only takes Enter when you moved to it on purpose.
-- **Keyboard and touch.** Arrow keys, Enter, Escape and `/` on a keyboard; a full-screen sheet on a phone.
+- **Keyboard and touch.** Arrow keys, Enter, Escape and `/` on a keyboard (`-` on a German one); a full-screen
+  sheet on a phone.
+- **Remembers how you search.** Recent searches, your last *look in* choice, and a pin that starts every search in
+  the forum or topic you are viewing. Kept in your browser, not on the board.
+- **Still the way to advanced search.** phpBB's full search form is one link away, filled in with what you typed.
 - **Nothing you may not see.** Suggestions apply the same permission and visibility rules as phpBB's own search.
 - **German and English.** No frontend framework, no external search service, no core edits.
 
@@ -29,7 +33,7 @@ Without JavaScript the header box is the stock phpBB one and keeps working.
 ## Status
 
 This branch (`feat/phpbb-3.3`) is the rebuild of the extension for phpBB 3.3. It runs on the local test board; it
-is not released, and the design is still being settled. `master` holds the last version for phpBB 3.1 (1.0.2,
+is not released. `master` holds the last version for phpBB 3.1 (1.0.2,
 2014), which needs the retired `wolfsblvt/core` extension and does not run on current phpBB.
 
 Tested so far on phpBB 3.3.19 with PHP 8.3, MariaDB 10.11 and the stock prosilver style. Nothing else is claimed.

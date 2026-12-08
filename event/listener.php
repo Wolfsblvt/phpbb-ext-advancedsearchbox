@@ -55,6 +55,13 @@ class listener implements EventSubscriberInterface
 		'ASB_CLOSE',
 		'ASB_PLACEHOLDER_MORE',
 		'ASB_LIST_LABEL',
+		'ASB_PIN_FORUM',
+		'ASB_PIN_TOPIC',
+		'ASB_PIN_REMOVE',
+		'ASB_GROUP_RECENT',
+		'ASB_RECENT_CLEAR',
+		'ASB_DO_SEARCH',
+		'ASB_SHORTCUT',
 	];
 
 	/** @var suggester */

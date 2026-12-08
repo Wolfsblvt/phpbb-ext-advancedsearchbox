@@ -70,6 +70,16 @@ class suggester
 	}
 
 	/**
+	 * phpBB switches its search off above a configured server load; suggestions follow the same switch.
+	 *
+	 * @return bool
+	 */
+	public function board_is_busy()
+	{
+		return $this->user->load && $this->config['limit_search_load'] && $this->user->load > (float) $this->config['limit_search_load'];
+	}
+
+	/**
 	 * Whether the viewer may search inside one forum, as viewforum.php and viewtopic.php decide it.
 	 *
 	 * @param int $forum_id

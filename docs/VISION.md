@@ -32,9 +32,9 @@ member already is, and adds the one thing the form cannot do: answer while typin
 ## Destination and first tranche
 
 The destination is a published, maintained extension for current phpBB that any board can install. The rebuild for
-phpBB 3.3 on stock prosilver is the first tranche. Still ahead, in no fixed order: settling the design with the
-owner, a rate limit for the suggestion endpoint, qualification against the MySQL full-text backend at real forum
-size, carrying the scope and words into the advanced-search form, packaging and a supported-version statement.
+phpBB 3.3 on stock prosilver is the first tranche; its design was accepted by the owner on 2026-12-09. Still
+ahead, in no fixed order: a run against a real board's data and the MySQL full-text backend, a screen reader pass,
+styles other than prosilver, packaging and a supported-version statement.
 
 ## Origin
 

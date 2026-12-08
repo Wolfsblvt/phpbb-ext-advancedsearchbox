@@ -61,6 +61,27 @@ function http($jar, $url, $post = null)
 	return (string) $body;
 }
 
+/**
+ * Asks the suggestion endpoint. An answer that is not a suggestion list (the endpoint's own rate limit,
+ * an error page) must never count as "nothing was offered", so it waits once and then stops the run.
+ */
+function suggestions($jar, $query)
+{
+	for ($attempt = 0; $attempt < 2; $attempt++)
+	{
+		$data = json_decode(http($jar, BOARD . '/app.php/advancedsearchbox/suggest?q=' . urlencode($query)), true);
+		if (is_array($data) && isset($data['topics'], $data['forums'], $data['members']))
+		{
+			return $data;
+		}
+		sleep(11);
+	}
+
+	fwrite(STDERR, "The suggestion endpoint did not answer with suggestions for \"$query\"; nothing was checked.
+");
+	exit(2);
+}
+
 function login($jar, $name, $password)
 {
 	$form = http($jar, BOARD . '/ucp.php?mode=login');
@@ -97,8 +118,8 @@ foreach ($identities as $identity => $credentials)
 		list($what, $kind, $allowed) = $probe;
 		$expected = in_array($identity, $allowed, true);
 
-		$data = json_decode(http($jar, BOARD . '/app.php/advancedsearchbox/suggest?q=' . urlencode($query)), true);
-		$offered = is_array($data) && !empty($data[$kind]);
+		$data = suggestions($jar, $query);
+		$offered = !empty($data[$kind]);
 
 		$checks++;
 		$ok = $offered === $expected;

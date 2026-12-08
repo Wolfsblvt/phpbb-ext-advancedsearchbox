@@ -51,6 +51,53 @@
 		action: 0
 	};
 
+	// ---------------------------------------------------------------- what this browser remembers
+
+	var STORAGE_KEY = 'asb';
+	var RECENT_LIMIT = 6;
+
+	/**
+	 * fields: the last "look in" choice. pin: 'forum' | 'topic' | null, the kind of scope to start in.
+	 * recent: the last searches. Kinds, never ids: a pinned scope always means the page being viewed.
+	 */
+	var memory = { fields: 'all', pin: null, recent: [] };
+	try {
+		var stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '{}');
+		if (/^(all|titleonly|firstpost)$/.test(stored.fields)) {
+			memory.fields = stored.fields;
+		}
+		if (stored.pin === 'forum' || stored.pin === 'topic') {
+			memory.pin = stored.pin;
+		}
+		if (Array.isArray(stored.recent)) {
+			memory.recent = stored.recent.filter(function (entry) { return typeof entry === 'string'; }).slice(0, RECENT_LIMIT);
+		}
+	} catch (error) {
+		// Storage switched off or unreadable: the box works, it just starts fresh every time.
+	}
+
+	function remember() {
+		try {
+			window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memory));
+		} catch (error) {
+			// See above.
+		}
+	}
+
+	function ownScope(kind) {
+		if (kind === 'topic' && context.topicId) {
+			return { type: 'topic', id: context.topicId, title: context.topicTitle };
+		}
+		// A pinned topic scope on a page without a topic falls back to the forum: the narrowest scope there is.
+		if (kind && context.forumId) {
+			return { type: 'forum', id: context.forumId, name: context.forumName, own: true };
+		}
+		return null;
+	}
+
+	state.fields = memory.fields;
+	state.scope = ownScope(memory.pin) || { type: 'board' };
+
 	var requestSeq = 0;
 	var requestTimer = null;
 	var requestAbort = null;
@@ -196,6 +243,8 @@
 	input.setAttribute('aria-expanded', 'false');
 	input.setAttribute('aria-controls', 'asb-list');
 	input.setAttribute('autocomplete', 'off');
+	input.setAttribute('aria-keyshortcuts', '/');
+	input.title = L.shortcut;
 
 
 	// ---------------------------------------------------------------- rendering
@@ -263,12 +312,42 @@
 		row.appendChild(pills);
 	}
 
+	/** The pin at the end of the scope row: start every search in the forum or topic being viewed. */
+	function pinButton() {
+		var kind = state.scope.type === 'topic' ? 'topic' : (state.scope.type === 'forum' && state.scope.own ? 'forum' : null);
+		if (!kind) {
+			return null;
+		}
+
+		// Pinned when this scope is the one a new page would start in.
+		var start = ownScope(memory.pin);
+		var pinned = start !== null && start.type === kind;
+		var button = el('button', 'asb-pin');
+		button.type = 'button';
+		button.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+		button.title = pinned ? L.pin_remove : (kind === 'topic' ? L.pin_topic : L.pin_forum);
+		button.setAttribute('aria-label', button.title);
+		button.appendChild(icon('thumb-tack'));
+		button.addEventListener('click', function () {
+			memory.pin = pinned ? null : kind;
+			remember();
+			renderFilters();
+			input.focus();
+		});
+		return button;
+	}
+
 	function renderFilters() {
 		pillRow(scopeRow, L.scope_label, scopeChoices(), function (choice) {
 			return sameScope(choice.scope, state.scope);
 		}, function (choice) {
 			setScope(choice.scope);
 		});
+
+		var pin = pinButton();
+		if (pin) {
+			scopeRow.appendChild(pin);
+		}
 
 		pillRow(fieldsRow, L.fields_label, [
 			{ value: 'all', label: L.fields_all },
@@ -278,6 +357,8 @@
 			return choice.value === (state.scope.type === 'topic' ? 'all' : state.fields);
 		}, function (choice) {
 			state.fields = choice.value;
+			memory.fields = choice.value;
+			remember();
 			render();
 		});
 
@@ -292,12 +373,16 @@
 	function renderChips() {
 		chips.textContent = '';
 
-		function chip(text, onRemove) {
+		// While the box is closed there is little room: a scope chip then shows its short form.
+		function chip(text, onRemove, shortText) {
 			var button = el('button', 'asb-chip');
 			button.type = 'button';
 			button.title = fill(L.chip_remove, text);
 			button.setAttribute('aria-label', fill(L.chip_remove, text));
-			button.appendChild(el('span', 'asb-chip-text', text));
+			button.appendChild(el('span', 'asb-chip-text' + (shortText ? ' asb-chip-long' : ''), text));
+			if (shortText) {
+				button.appendChild(el('span', 'asb-chip-text asb-chip-short', shortText));
+			}
 			button.appendChild(icon('times'));
 			button.addEventListener('click', function () {
 				onRemove();
@@ -307,9 +392,9 @@
 		}
 
 		if (state.scope.type === 'forum') {
-			chip(fill(L.chip_forum, state.scope.name), function () { setScope({ type: 'board' }); });
+			chip(fill(L.chip_forum, state.scope.name), function () { setScope({ type: 'board' }); }, state.scope.own ? L.scope_forum : null);
 		} else if (state.scope.type === 'topic') {
-			chip(L.chip_topic, function () { setScope({ type: 'board' }); });
+			chip(L.chip_topic, function () { setScope({ type: 'board' }); }, L.scope_topic);
 		}
 		if (state.author) {
 			chip(fill(L.chip_author, state.author.name), function () { setAuthor(null); });
@@ -395,10 +480,14 @@
 
 		var altEl = null;
 		if (alt) {
-			altEl = el('button', 'asb-option-alt', alt.label);
-			altEl.type = 'button';
+			altEl = el(alt.href ? 'a' : 'button', 'asb-option-alt', alt.label);
+			if (alt.href) {
+				altEl.href = alt.href;
+			} else {
+				altEl.type = 'button';
+				altEl.addEventListener('click', alt.run);
+			}
 			altEl.tabIndex = -1;
-			altEl.addEventListener('click', alt.run);
 			row.appendChild(altEl);
 		}
 
@@ -406,12 +495,20 @@
 		return row;
 	}
 
-	function group(label, rows) {
+	function group(label, rows, action) {
 		var wrapper = el('div', 'asb-group');
 		wrapper.setAttribute('role', 'group');
 		wrapper.setAttribute('aria-label', label);
-		var heading = el('div', 'asb-group-label', label);
-		heading.setAttribute('aria-hidden', 'true');
+		var heading = el('div', 'asb-group-label');
+		var text = el('span', '', label);
+		text.setAttribute('aria-hidden', 'true');
+		heading.appendChild(text);
+		if (action) {
+			var button = el('button', 'asb-group-action', action.label);
+			button.type = 'button';
+			button.addEventListener('click', action.run);
+			heading.appendChild(button);
+		}
 		wrapper.appendChild(heading);
 		rows.forEach(function (row) { wrapper.appendChild(row); });
 		return wrapper;
@@ -469,6 +566,29 @@
 			list.appendChild(searchRow(fill(L.action_author_posts, state.author.name)));
 		}
 
+		var showRecent = !q && !state.author && memory.recent.length > 0;
+		if (showRecent) {
+			list.appendChild(group(L.group_recent, memory.recent.map(function (entry) {
+				return option('recent', {
+					run: function () {
+						input.value = entry;
+						submit();
+					},
+					icon: 'history',
+					title: document.createTextNode(entry),
+					label: L.do_search
+				});
+			}), {
+				label: L.recent_clear,
+				run: function () {
+					memory.recent = [];
+					remember();
+					renderList();
+					input.focus();
+				}
+			}));
+		}
+
 		var count = 0;
 		if (data && q.length >= config.minLength) {
 			if (data.topics.length) {
@@ -503,21 +623,22 @@
 			}
 			if (data.members.length) {
 				list.appendChild(group(L.group_members, data.members.map(function (member) {
+					// In a search box, a member's name most often means "what did they write".
 					return option('member', {
-						href: member.url,
+						run: function () {
+							input.value = '';
+							setAuthor({ id: member.id, name: member.name });
+							input.focus();
+						},
 						avatar: member.avatar,
 						initial: member.name.charAt(0),
 						title: highlighted(member.name, words),
 						colour: member.colour,
 						meta: member.posts,
-						label: L.do_profile
+						label: L.do_posts
 					}, {
-						label: L.do_posts,
-						run: function () {
-							input.value = '';
-							setAuthor({ id: member.id, name: member.name });
-							input.focus();
-						}
+						label: L.do_profile,
+						href: member.url
 					});
 				})));
 			}
@@ -527,7 +648,7 @@
 		var message = '';
 		if (state.status === 'error') {
 			message = L.hint_error;
-		} else if (!q && !state.author) {
+		} else if (!q && !state.author && !showRecent) {
 			message = state.scope.type === 'topic' ? L.hint_empty_topic : L.hint_empty;
 		} else if (state.status === 'ready' && !count && q.length >= config.minLength && state.scope.type !== 'topic') {
 			message = L.hint_none;
@@ -552,7 +673,7 @@
 		renderFields();
 		renderList();
 
-		var hash = searchParams().concat([['keywords', query()]]).map(function (param) {
+		var hash = searchParams().concat([['keywords', query()], ['author', state.author ? state.author.name : '']]).map(function (param) {
 			return encodeURIComponent(param[0]) + '=' + encodeURIComponent(param[1]);
 		}).join('&');
 		advanced.href = config.searchUrl + '#asb:' + hash;
@@ -682,6 +803,10 @@
 				headers: { 'X-Requested-With': 'XMLHttpRequest' },
 				signal: requestAbort ? requestAbort.signal : undefined
 			}).then(function (response) {
+				// Asked to slow down, or the board is busy: no suggestions this time, and no alarm either.
+				if (response.status === 429 || response.status === 503) {
+					return { topics: [], forums: [], members: [], quiet: true };
+				}
 				if (!response.ok) {
 					throw new Error('HTTP ' + response.status);
 				}
@@ -690,8 +815,10 @@
 				if (seq !== requestSeq) {
 					return;
 				}
-				responseCache[url] = data;
-				state.status = 'ready';
+				if (!data.quiet) {
+					responseCache[url] = data;
+				}
+				state.status = data.quiet ? 'idle' : 'ready';
 				state.data = data;
 				renderList();
 			}).catch(function (error) {
@@ -824,6 +951,38 @@
 
 	form.addEventListener('submit', function () {
 		renderFields();
+
+		var q = query();
+		if (q) {
+			memory.recent = [q].concat(memory.recent.filter(function (entry) { return entry !== q; })).slice(0, RECENT_LIMIT);
+			remember();
+		}
+	});
+
+	// phpBB's own "search this forum" and "search this topic" boxes hand over to this one, scope already
+	// set. Their gear link to the full advanced search page stays as it is.
+	[['forum-search', 'forum'], ['topic-search', 'topic']].forEach(function (pair) {
+		var local = document.getElementById(pair[0]);
+		var field = local ? local.querySelector('input[type="search"], input[name="keywords"]') : null;
+		var scope = ownScope(pair[1]);
+		if (!field || !scope || scope.type !== pair[1]) {
+			return;
+		}
+		field.addEventListener('focus', function () {
+			field.blur();
+			if (field.value) {
+				input.value = field.value;
+				field.value = '';
+			}
+			state.scope = scope;
+			if (SHEET_QUERY.matches) {
+				openSheet();
+			} else {
+				input.focus();
+			}
+			render();
+			requestSuggestions();
+		});
 	});
 
 	// On a phone prosilver hides the header box and shows a search icon; that icon opens the sheet.
@@ -842,9 +1001,11 @@
 		input.blur();
 	});
 
-	// "/" jumps to the search from anywhere outside a text field.
+	// "/" jumps to the search from anywhere outside a text field. On a German keyboard "/" needs Shift+7,
+	// so the key that sits where "/" is on a US keyboard (there it types "-") does the same on its own.
 	document.addEventListener('keydown', function (event) {
-		if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) {
+		var slash = event.key === '/' || (event.code === 'Slash' && !event.shiftKey);
+		if (!slash || event.ctrlKey || event.metaKey || event.altKey) {
 			return;
 		}
 		var target = event.target;

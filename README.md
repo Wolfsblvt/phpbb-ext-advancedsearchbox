@@ -54,6 +54,9 @@ Copy this repository's content to `ext/wolfsblvt/advancedsearchbox/` of a phpBB 
 `tools/` folders are not needed there), then enable *Advanced Search Box* under *Customise → Manage extensions*.
 There are no settings and no database changes; disabling it restores the stock search box.
 
+**Coming from the phpBB 3.1 version (1.0.x)?** There is no upgrade path. On the old board, disable the old
+extension and use *Delete data* in the extension manager, then remove its files, before you install this one.
+
 ## More
 
 - [Vision](docs/VISION.md): what this is for and where it came from

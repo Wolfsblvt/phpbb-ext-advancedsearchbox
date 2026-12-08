@@ -5,6 +5,13 @@
 Choices whose reason cannot be read from the code, newest first. Each entry says what was decided, why, and what
 was set aside.
 
+## No upgrade path from the phpBB 3.1 version
+
+2026-12-09, owner. The rebuild carries nothing over from 1.0.x: no migration reads the old extension's settings,
+and a board that still runs it must disable it and delete its data first. Reason: the old version needs phpBB 3.1
+and the retired `wolfsblvt/core`, so no board can run both, and upgrade code would be permanent weight for a
+handful of installations. The README says so.
+
 ## The rebuild continues in the old repository, in the open
 
 2026-12-09, owner. The phpBB 3.3 rebuild is built on top of the history of the original 2014 repository, renamed

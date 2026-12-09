@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in the search box does not work as described
+labels: ["🏷️ Bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. A suggestion that shows something the viewer should not be able to see is a security problem: please [report it privately](https://github.com/Wolfsblvt/phpbb-ext-advancedsearchbox/security/advisories/new) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: A screenshot helps. Please blur member names and anything else from a real board.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a topic page
+        2. Type "…" into the header search box
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: phpBB, PHP and database
+      placeholder: phpBB 3.3.19, PHP 8.3, MariaDB 10.11
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version or commit
+      placeholder: 2.0.0-dev at f822d1b
+    validations:
+      required: true
+  - type: input
+    id: style
+    attributes:
+      label: Style and browser
+      placeholder: prosilver, Firefox 140 on Windows
+  - type: textarea
+    id: other-extensions
+    attributes:
+      label: Other enabled extensions and search backend
+      description: Only if it could matter, for example another extension that changes the header or the search.

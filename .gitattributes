@@ -5,6 +5,7 @@
 # Not part of a packaged release
 /docs export-ignore
 /tools export-ignore
+/.github export-ignore
 /AGENTS.md export-ignore
 /.gitattributes export-ignore
 /.gitignore export-ignore

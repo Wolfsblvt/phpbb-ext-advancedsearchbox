@@ -40,7 +40,7 @@ styles other than prosilver, packaging and a supported-version statement.
 
 Wolfsblvt wrote Advanced SearchBox in 2014 for phpBB 3.1 and his own forum: a dropdown beside the header search
 that chose what to search (this topic, this forum, titles, first posts, an author, members) and could pin a
-favourite. Versions 1.0.0 to 1.0.2 are on `master`. It depended on a shared `wolfsblvt/core` extension that no
+favourite. Versions 1.0.0 to 1.0.2 are on `main`. It depended on a shared `wolfsblvt/core` extension that no
 longer exists, and the repository was archived.
 
 In December 2026, while that forum was being renewed on phpBB 3.3, the old extensions were reviewed. This one was

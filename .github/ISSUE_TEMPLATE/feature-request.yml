@@ -1,0 +1,21 @@
+name: Idea or improvement
+description: Something the search box should do, or do better
+labels: ["🏷️ Feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to find or do?
+      description: The situation on a real board is more useful than the solution. What gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        Good to know before proposing: the extension deliberately keeps phpBB's own search as the search, uses no external service and no frontend framework, and stays neutral in look. The current interface is described in the [design document](https://github.com/Wolfsblvt/phpbb-ext-advancedsearchbox/blob/feat/phpbb-3.3/docs/design/README.md).

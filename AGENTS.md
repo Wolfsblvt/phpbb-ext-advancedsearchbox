@@ -8,7 +8,9 @@ repository; the repository root is the extension's root.
 ## Read first
 
 [docs/VISION.md](docs/VISION.md), [docs/PROJECT-MAP.md](docs/PROJECT-MAP.md),
-[docs/DECISIONS.md](docs/DECISIONS.md). The interface is described in [docs/design/README.md](docs/design/README.md).
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DECISIONS.md](docs/DECISIONS.md). The interface is described in
+[docs/design/README.md](docs/design/README.md); what contributors are told is in
+[.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), including the labels in use.
 
 ## Boundaries
 
@@ -26,9 +28,22 @@ repository; the repository root is the extension's root.
 ## Branches
 
 ```text
-master:        the last phpBB 3.1 release (1.0.2); untouched until the 3.3 rebuild replaces it
-feat/phpbb-3.3: the rebuild; pushed as work proceeds
+main:
+  maintainer integration: direct allowed
+  external contributions: PR required
+  required pre-integration evidence: none
+  required approval/review: none
+  resolved conversations: no
+  automatic CI: none
+  automatic retained branch effects: none
+  other pre-update evidence: none
 ```
+
+`main` is the default branch. Until the phpBB 3.3 rebuild lands there it still holds the last phpBB 3.1 release
+(1.0.2); the rebuild is on `feat/phpbb-3.3`, pushed as work proceeds, and replacing `main` with it is the owner's
+call. `main` is protected against deletion and force pushes and keeps a linear history; pull requests land by
+squash or rebase, never as a merge commit. Why this posture:
+[docs/DECISIONS.md](docs/DECISIONS.md#main-takes-direct-maintainer-work-until-there-is-a-33-release).
 
 Tags, releases and any submission to phpbb.com are the owner's separate decisions.
 

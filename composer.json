@@ -4,6 +4,10 @@
 	"description": "Turns the header search box into a scoped search with suggestions for topics, forums and members, built on phpBB's native search and permissions.",
 	"homepage": "https://github.com/Wolfsblvt/phpbb-ext-advancedsearchbox",
 	"version": "2.0.0-dev",
+	"support": {
+		"issues": "https://github.com/Wolfsblvt/phpbb-ext-advancedsearchbox/issues",
+		"source": "https://github.com/Wolfsblvt/phpbb-ext-advancedsearchbox"
+	},
 	"keywords": ["phpbb", "extension", "search", "autocomplete", "suggestions"],
 	"license": "GPL-2.0-only",
 	"authors": [

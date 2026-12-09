@@ -30,6 +30,8 @@ form's ordinary submit to `search.php`.
 | --- | --- |
 | `tools/board/` | The local test board (Docker), its synthetic content (`seed.php`) and the visibility check (`check-visibility.php`) |
 | `docs/design/` | The design description and the screenshots it refers to |
-| `docs/` | Vision, decisions, development guide, this map |
+| `docs/` | Vision, architecture, decisions, development guide, this map |
+| `.github/` | What GitHub shows contributors: contributing guide, security policy, issue forms, pull-request template |
 
-`docs/`, `tools/` and `AGENTS.md` are excluded from a packaged release (`.gitattributes`).
+`docs/`, `tools/`, `.github/` and `AGENTS.md` are excluded from a packaged release (`.gitattributes`). The
+licence file is `license.txt`, not `LICENSE`, because that is the name phpBB expects in an extension.

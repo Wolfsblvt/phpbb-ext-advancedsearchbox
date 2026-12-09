@@ -5,6 +5,15 @@
 Choices whose reason cannot be read from the code, newest first. Each entry says what was decided, why, and what
 was set aside.
 
+## `main` takes direct maintainer work until there is a 3.3 release
+
+2026-12-09, owner. The default branch was renamed from `master` to `main`, the owner's standard. The maintainer
+may integrate into it directly; outside contributions come as pull requests; nothing is required before
+integration and there is no CI. Reason: the repository is public but founder-controlled, has one maintainer and
+no release for phpBB 3.3, so nobody depends on its source yet. This changes by itself at the first official 3.3
+release or once boards visibly rely on the extension: from then on a pull request is the ordinary route for
+maintainer work too. Deletion, force pushes and merge commits are blocked on `main` from the start.
+
 ## No upgrade path from the phpBB 3.1 version
 
 2026-12-09, owner. The rebuild carries nothing over from 1.0.x: no migration reads the old extension's settings,
@@ -15,8 +24,8 @@ can run both, and the rebuild stores no settings. The README says so.
 ## The rebuild continues in the old repository, in the open
 
 2026-12-09, owner. The phpBB 3.3 rebuild is built on top of the history of the original 2014 repository, renamed
-from `advancedsearchbox` to `phpbb-ext-advancedsearchbox` and unarchived, on the branch `feat/phpbb-3.3`. `master`
-stays at the last 3.1 release until the rebuild replaces it. A new private repository was the first plan and was
+from `advancedsearchbox` to `phpbb-ext-advancedsearchbox` and unarchived, on the branch `feat/phpbb-3.3`. `main`
+(then still called `master`) stays at the last 3.1 release until the rebuild replaces it. A new private repository was the first plan and was
 dropped: the extension is the same product, and the owner chose to "develop in the open". Tags, releases and a
 submission to phpbb.com remain separate decisions.
 
